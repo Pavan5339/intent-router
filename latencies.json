@@ -1,0 +1,4 @@
+{"concurrency_1": {"rps": 18.1, "p50_ms": 54, "p95_ms": 67, "p99_ms": 73},
+ "concurrency_8": {"rps": 59.1, "p50_ms": 128, "p95_ms": 182, "p99_ms": 193},
+ "concurrency_32": {"rps": 55.3, "p50_ms": 611, "p95_ms": 667, "p99_ms": 668},
+ "note": "400 requests per level against uvicorn on 1 vCPU, batch window 15ms, max batch 32; measured 2026-12-30"}
