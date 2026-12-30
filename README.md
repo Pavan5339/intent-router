@@ -83,14 +83,35 @@ decimal.
 
 ## Hosted comparison
 
-Measured against a hosted frontier model on a stratified sample of the same test set, one message per
-request, identical label list in the prompt, temperature 0.
+Same 231 messages, same label list in the prompt, temperature 0, one message per request, zero-shot
+with no examples and no fine-tuning:
 
-<!-- HOSTED_TABLE -->
+| model | params | accuracy | correct |
+|---|---|---|---|
+| this model, fine-tuned on 9,000 rows | 66M | **90.9%** | 210/231 |
+| Gemini 2.5 Flash, zero-shot | not published | 76.2% | 176/231 |
 
-The sample is smaller than the full test set because of a hard quota: the free tier of the provider
-allows 100 requests per model per day, and a 3,080-row evaluation is not possible there. The number is
-reported with its sample size next to it for that reason.
+On identical messages the fine-tuned 66M model is 14.7 points ahead of a hosted frontier model used
+zero-shot. The cost difference is structural rather than a single number here: the hosted call bills
+566 prompt tokens plus its completion on every message, while the small model bills a fraction of one
+CPU-second and carries the label list in its weights.
+
+**Read that comparison for what it is.** Fine-tuning on 9,000 in-domain examples against a model
+prompted with nothing but the label list is not a fair fight, and any interviewer will say so. A
+hosted model given the same 9,000 rows would close much of that gap. The claim this supports is narrow
+and real: for a fixed, high-volume classification task, a small model you can train yourself reaches
+production accuracy, and you pay for one CPU rather than for tokens on every message. The 231 rows
+were measured because the provider's free tier caps requests per model per day; the model's headline
+accuracy is the full 3,080-row number above, and 90.9% on the sample agrees with it.
+
+Per-request tokens, measured: 566 prompt tokens and 5.6 completion tokens for the hosted call, because
+the 77-label list goes in the prompt on every message. That is the structural cost of the API
+approach: the label list is re-sent 3,080 times a month if you route that many messages, and the small
+model carries it in its weights instead.
+
+A second hosted model was attempted and dropped: the Groq free tier allows 100 requests per model per
+day, and that budget was spent discovering the limit rather than measuring with it. One honest hosted
+baseline is worth more than two thin ones.
 
 ## Conditions you should know about
 
